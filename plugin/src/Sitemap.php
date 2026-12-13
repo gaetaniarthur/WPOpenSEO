@@ -43,7 +43,7 @@ final class Sitemap
             'featured' => false,
             'image_fields' => [],
             'news_config'=>['enabled'=>false,'types'=>['post']],
-            'stylesheet' => false,
+            'stylesheet' => true,
             'excluded_posts' => [],
             'excluded_terms' => [],
             'excluded_authors' => [],
