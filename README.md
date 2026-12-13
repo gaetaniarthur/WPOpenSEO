@@ -1,75 +1,75 @@
-# SEO Maxxing Open Source
+<div align="center">
 
-Versão local **0.19.4** para WordPress. Código do plugin em [plugin/](plugin/seo-maxxing.php). A distribuição usa o diretório `seo-maxxing` e mantém as chaves de dados, os blocos registrados e os comandos `csgs-seo` para permitir a troca entre edições. Ative apenas uma edição por site.
+# 🔎 WP OpenSEO
 
-## Atualização 0.19.4
+### WordPress SEO. Open code. No subscription.
 
-O widget da página inicial do WordPress mostra cliques, impressões, CTR, posição média, termos no top 100, sessões orgânicas e alertas conforme as permissões e os módulos ativos. O gráfico usa os últimos 30 dias da coleta disponível. A comparação do Search Console exige dois períodos completos.
+**Write better search snippets, keep links working and see how readers find your site.**  
+Built for Gutenberg, Elementor and the WordPress dashboard.
 
-Ao abrir o painel pela primeira vez, o WordPress agenda o resumo local por hora. A primeira atualização depende do cron. A renderização não consulta APIs externas nem carrega JavaScript adicional. O teste sintético `tests/widget73.php` integra a suíte local.
+[![GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-245b93.svg)](COPYING)
+![WordPress](https://img.shields.io/badge/WordPress-tested%207.1.5-21759b.svg)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4.svg)
+[![Release](https://img.shields.io/github/v/release/gaetaniarthur/WPOpenSEO?label=release&color=34495e)](https://github.com/gaetaniarthur/WPOpenSEO/releases/latest)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-25806b.svg)](CONTRIBUTING.md)
 
-## Atualização 0.19.2
+[Why](#why) · [Features](#features) · [Install](#install) · [Privacy](#privacy) · [Contributing](CONTRIBUTING.md) · [🇧🇷 Português](README.pt-BR.md)
 
-O sitemap omite a data de modificação da página configurada como listagem de posts. As datas do índice continuam calculadas a partir das entradas datadas de cada parte. A nova versão ignora os mapas antigos em cache, inclusive com Redis.
+[**Download the WordPress plugin ↓**](https://github.com/gaetaniarthur/WPOpenSEO/releases/latest/download/seo-maxxing.zip)
 
-## Atualização 0.19.1
+</div>
 
-- O filtro `seo_maxxing/social_image` recebe o array com `url`, a rede (`facebook` ou `twitter`) e o objeto consultado. Para trocar a capa, devolva uma nova URL e os campos `width`, `height`, `type` e `alt`. Use `csgs_seo/json_ld` para complementar o grafo. O provedor de imagens e de autoria é opcional e externo à distribuição.
-- O blog configurado como página de posts passa a integrar a trilha estruturada. O título e o endereço são os da página local.
-- Para recuperar dados de importações antigas, mantenha as tabelas de origem, faça backup e repita as prévias `wp csgs-seo import-search-console` e `wp csgs-seo import-link-checks`. Confira os resultados antes de usar `--apply`. A resposta bruta e a mensagem de erro são opcionais no final de cada linha dos arquivos de entrada. Trate históricos, CSV e pacotes de transferência como privados.
+---
 
-## Requisitos
+## Why
 
-Use PHP 8.3 ou posterior com DOM, mbstring e Sodium. Os trabalhos que gravam dados em lote exigem tabelas InnoDB. A matriz local usa WordPress 7.1.5 com MariaDB 11.4 ou MySQL 8.4. Redis e Elementor são opcionais. Os testes de integração com Redis usam o Redis Object Cache e o cliente Predis.
+Changing a permalink takes seconds. Finding every broken link, checking the redirect and making sure the sitemap is current can take much longer. WP OpenSEO brings those jobs together in WordPress.
 
-## Uso
+Start with the modules you need. Titles, structured data, internal links and XML sitemaps work without a Google account. Connect search and traffic reports when you want to measure the results.
 
-- **Sitemaps** — O índice e as páginas XML usam as datas persistidas. A revisão do cache é isolada por site. Em integrações SQL próprias, limpe os caches dos objetos afetados e chame `do_action('csgs_seo/sitemap/after_batch')` após confirmar ou desfazer o lote.
-- **Links** — As listas de posts e páginas mostram links internos, externos e recebidos. Enquanto a extração está incompleta, o painel identifica a pendência. As sugestões usam conteúdo pilar elegível. Ajuste as preferências em **Mapas de links** e em cada documento.
-- **Mapas de links** — Cadastre a expressão principal, as variações e o destino. Confira a prévia por origem. Escolha exibição dinâmica, aplicação manual ou gravação ao salvar. Mapas legados chegam pausados. A versão, os documentos processados e as cópias de reversão são armazenados no próprio site. Uma alteração posterior pode bloquear a reversão do documento afetado.
-- **Exportar links** — O CSV de correções e os arquivos de segundo plano usam uma visão consistente do índice. A fila aceita CSV, JSON e tabela HTML compatível com Excel com extensão XLS. O download exige o usuário que o solicitou e expira em 24 horas.
-- **Relatórios e desempenho** — Escolha as fontes atuais ou o histórico, os destinatários e as seções. Frequência e janela de 7, 15 ou 30 dias são independentes. Confira o fuso e a cobertura de cada período. O histórico distingue aceitação pelo transporte, falha e resultado incerto.
-- **PageSpeed** — Habilite a coleta apenas para URLs públicas que você deseja enviar ao Google. Escolha dispositivos, intervalo, limite diário e tipos de conteúdo. Se usar uma chave, mantenha `SEO_MAXXING_PSI_KEY` na configuração privada do servidor.
-- **SEO Analyzer** — O desempenho e a captura móvel dependem de uma medição válida. A comparação do domínio alternativo requer confirmação de controle dos dois nomes. A avaliação de minificação usa uma amostra da própria origem. A configuração booleana `SEO_MAXXING_DIRECTORY_LISTING` só deve ser definida com evidência do servidor. Sem evidência, o teste fica inconclusivo.
-- **Google Trends** — Use o filtro `seo_maxxing/trends_query` para um provedor autorizado ou configure `SEO_MAXXING_SERPAPI_KEY` no servidor e selecione SerpApi. As consultas automáticas começam desligadas. Rascunhos e conteúdos protegidos exigem ação explícita. O link e o CSV continuam disponíveis no Elementor.
+## Features
 
-Para conectar um cache de página externo, assine `seo_maxxing/refresh_site` com o motivo da invalidação e `seo_maxxing/refresh_urls` com uma lista de URLs. A edição aberta oferece `csgs_seo/json_ld` para políticas de autoria personalizadas.
+| | What you can do |
+|---|---|
+| ✍️ **Editor** | Preview titles, descriptions and social cards in Gutenberg or Elementor. |
+| 🧩 **Structured data** | Reuse schema presets, set insertion rules and build FAQ, HowTo and table of contents blocks. |
+| 🗺️ **Sitemaps** | Generate XML, video and news sitemaps. Refresh cached entries after edits, including sites using Redis. |
+| 🔗 **Internal links** | Find linking opportunities, prioritize cornerstone pages and preview keyword replacements before applying them. |
+| 🚦 **Redirects & 404s** | Review missing URLs, manage redirects and export Apache or Nginx rules. |
+| 📈 **Search & traffic** | Compare clicks, impressions, CTR, rankings and organic sessions with read-only Search Console and GA4 connections. |
+| 🛠️ **Site operations** | Run technical checks, schedule reports, review imports and use WP-CLI for bulk operations. |
 
-## Recuperação
+### A quick check before you publish
 
-Em **Recuperação**, exporte os grupos necessários. O arquivo NDJSON é **legível** e assinado. Guarde a chave de transferência separadamente. O limite é 128 MiB por pacote e 4 MiB por linha. O limite de upload do servidor também se aplica ao painel. A prévia vale uma hora.
+1. **Edit** a page and check the search preview and canonical URL.
+2. **Review** the suggested internal links and inspect the structured data.
+3. **Publish** and check the sitemap. If the address changed, test the redirect from the old URL.
+4. **Measure** clicks over the next 30 days. The dashboard compares complete periods and flags stale data.
 
-O pacote pressupõe que as páginas, os termos, as mídias e os usuários editoriais já existam. Confira as associações. Os modelos de Schema podem ser criados com IDs novos. A opção padrão completa lacunas. A opção de substituição grava os registros selecionados sem apagar registros ausentes do pacote. Não há transferência de concessões OAuth, segredos, destinatários ou documentos editoriais completos. Reveja permissões, credenciais, domínio e agendas antes de voltar a ativar serviços.
+The dashboard widget reads an hourly local summary. It makes no external requests while rendering and adds no JavaScript.
 
-A planilha de SEO do próprio site aceita até 20.000 registros e 16 MiB. Mantenha o cabeçalho e as quatro primeiras colunas. Deixe vazio para preservar e use `[remover]` para excluir um campo. Para desfazer, confira a operação ou reverta a restauração inteira. As cópias locais cifradas dependem das chaves do WordPress e do prefixo original. Inclua essas chaves no backup protegido do ambiente.
+## Install
 
-O comando `wp help csgs-seo recovery` descreve as ações do WP-CLI. Use um administrador e um arquivo fora da raiz pública. Forneça `SEO_MAXXING_TRANSFER_KEY` no ambiente do processo, com 64 dígitos hexadecimais aleatórios. Evite gravar a chave no histórico do terminal.
+**Requirements** · PHP 8.3+ with DOM, mbstring and Sodium. Bulk writes require InnoDB. Elementor and Redis are optional. The admin interface is primarily in Brazilian Portuguese.
 
-## Configuração e recursos da versão 0.19.0
+1. Download [seo-maxxing.zip](https://github.com/gaetaniarthur/WPOpenSEO/releases/latest/download/seo-maxxing.zip) from Releases. GitHub’s automatic source archive is for development.
+2. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**, select the ZIP and activate **SEO Maxxing Open Source**.
+3. Open **SEO Maxxing → Configuração e módulos** and select a profile. Check your site identity and XML sitemap.
 
-Em **SEO Maxxing → Configuração e módulos**, escolha o perfil simples ou avançado e confira a identidade, as dependências e os serviços. As configurações já instaladas permanecem disponíveis. O assistente oferece reversão em lote. A desativação de um módulo interrompe os agendamentos correspondentes.
+**Moving an existing site?** Test on a staging copy first. Back up the database and keep only one SEO plugin generating metadata. Compare canonical URLs, robots directives, schema and redirects before switching.
 
-- **Compartilhamento e imagens** — Configure perfis de rede social, cartões, datas, imagens e marca-d’água. O processamento de imagem depende de um editor local compatível. Em Sitemaps, escolha os campos públicos de imagem e as regras de notícias. Na biblioteca de mídia, abra a imagem e use **Sitemap XML** para permitir ou excluir o anexo. O padrão respeita as exclusões anteriores do Rank Math. A escolha exige a permissão de sitemaps e a de editar a imagem.
-- **Editor e migração** — Revise Schema de posts e termos, blocos, atalhos e locais. A conversão de conteúdo externo depende da estrutura de origem. Confira avisos e quantidade de itens na prévia antes de aplicar.
-- **Arquivos de categorias e autores** — Em Imagens, links e anexos, escolha se quer remover a base das categorias, trocar a base de autores ou atribuir um slug por ID. Os caminhos atuais permanecem como padrão. Verifique os conflitos e a paginação em uma cópia local.
-- **CSV e configurações** — O CSV editorial usa ID, tipo e slug. O limite é de 500 linhas e 2 MiB. A prévia guarda o arquivo criptografado por até 20 minutos. A opção de atualizar campos existentes afeta apenas títulos, descrições e imagens sociais. A cópia de configurações lê as opções gerais, títulos e sitemaps. Revise as permissões e importe as regras nas telas próprias.
-- **Administração** — Use Permissões para delegar ações por função. O diagnóstico informa as condições de execução das ferramentas locais. Teste a restauração em uma cópia descartável.
-- **Lojas** — O WooCommerce e o Easy Digital Downloads são opcionais. Ative Schema antes de delegar os dados de produto. A remoção de bases de links é opcional. Verifique rotas e conflitos antes de habilitá-la.
-- **Medições** — A inspeção automática de URLs exige seleção de propriedade e limite explícito. O GA4 mantém séries por propriedade e fluxo. O acompanhamento de palavras-chave distingue movimento e variação entre períodos.
-- **AdSense** — Configure `SEO_MAXXING_ADSENSE_CLIENT_ID` e `SEO_MAXXING_ADSENSE_CLIENT_SECRET` no servidor e registre a URL de retorno indicada no painel. O acesso é de leitura. A receita se refere à conta inteira e pode ser revista pelo provedor. Autorizar envio por e-mail exige revisar os destinatários. Mudar a lista suspende essa autorização.
+WP OpenSEO is the project name. The installed folder remains `seo-maxxing`. Existing data keys, block names and the `wp csgs-seo` command remain compatible.
 
-## Testes isolados
+## Privacy
 
-Os scripts exigem Python 3, Docker Compose e as imagens já disponíveis localmente. O laboratório cria e remove apenas seus próprios volumes. O WordPress fica sem acesso externo. Respostas de APIs e entregas de e-mail são simuladas.
+Search Console and GA4 use your own OAuth credentials. PageSpeed sends selected URLs to Google. IndexNow submits URLs to participating search engines. Review each service before enabling it. Keep credentials, exports and backups outside the repository.
 
-```powershell
-python -X utf8 tests/run.py
-python -X utf8 tests/run.py --large
-python -X utf8 tests/e2e_sitemap54.py --redis-dir CAMINHO_DA_PASTA_REDIS_CACHE
-```
+[Configuration guide in Portuguese](docs/guia.pt-BR.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-O primeiro comando confere os manifestos, cria instalações independentes e testa os fluxos do editor, mapas, CSV, coleta, relatórios, importação e reversão. O segundo inclui a restauração de 50.203 alterações. O terceiro compara as leituras XML com e sem Redis. A pasta informada deve conter o arquivo `redis-cache.php`.
+## Contributing
 
-## Licença e créditos
+Bug reports, translations and reproducible tests are welcome. Start with the [contributor guide](CONTRIBUTING.md). For WordPress performance, see our companion project [⚡ WP OpenSpeed](https://github.com/gaetaniarthur/WPOpenSpeed).
 
-Esta árvore local usa [GPL-3.0-or-later](COPYING). O motor determinístico adaptado de Rank Math Free 1.0.283, os dicionários e a fonte de ícones são mantidos em [assets/vendor](plugin/assets/vendor/). Os avisos de terceiros são preservados. A árvore inclui apenas o código distribuível do plugin e ensaios sintéticos. A referência Pro e os dados de sites ficam fora do pacote.
+## License
+
+[GPL-3.0-or-later](COPYING). The deterministic analyzer, dictionaries and icon font include work from Rank Math Free 1.0.283. See the [bundled files and notices](plugin/assets/vendor/).
