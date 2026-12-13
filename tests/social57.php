@@ -1,0 +1,154 @@
+<?php
+if (getenv('SX54_DISPOSABLE')!=='1'||wp_get_environment_type()!=='local'||DB_NAME!=='sx54'||!WP_HTTP_BLOCK_EXTERNAL) throw new RuntimeException('Laboratório isolado obrigatório');
+wp_set_current_user(1);
+$total57=0;
+$check=function($ok,string $what)use(&$total57){ if(!$ok)throw new RuntimeException('Falhou em '.$what);$total57++; };
+
+use Csgs\Seo\{Settings,SocialMetadata,SocialWatermark,Metadata,ImageSources,PublicationPolicy};
+$settings=new Settings();
+$legacy=SocialMetadata::legacy(['social_url_facebook'=>'https://www.facebook.com/empresa',
+    'twitter_author_names'=>'@teste','facebook_app_id'=>'123','pt_post_slack_enhanced_sharing'=>'on']);
+$check($legacy['x_site']==='@teste'&&$legacy['app_id']==='123','perfis');
+$check(SocialMetadata::handle('https://example.invalid/invalido')===''&&SocialMetadata::handle('https://x.com/nome/')==='@nome','validação');
+$body='<p>'.str_repeat('Olá ',442).'</p><img src="'.home_url('/imagem.jpg').'">';
+$id=wp_insert_post(['post_status'=>'publish','post_author'=>1,'post_title'=>'Uma publicação','post_type'=>'post',
+    'post_date'=>'2025-04-01 10:00:00','post_content'=>$body]);
+wp_set_post_terms($id,['Flores','Azul'],'post_tag');
+wp_update_post(['ID'=>$id,'post_title'=>'Nova publicação']);
+$GLOBALS['wp_query']=$GLOBALS['wp_the_query']=new WP_Query(['p'=>$id]);
+$GLOBALS['post']=get_post($id);
+$tags=SocialMetadata::tags(['og_type'=>'article'],['sharing'=>$legacy],get_post($id));
+foreach(['twitter:site','twitter:creator','twitter:label1','twitter:data1','twitter:label2','article:section','article:published_time','article:modified_time','article:publisher'] as $key)$check(!empty($tags[$key]),$key);
+$check($tags['twitter:data2']==='2 minutos' && count($tags['article:tag'])===2,'minutos e tags');
+$check(count(SocialMetadata::tags(['og_type'=>''],['sharing'=>$legacy],null))===0,'sem OG');
+$mainCat=wp_insert_term('Z teste '.wp_rand(),'category')['term_id'];
+wp_set_post_categories($id,[$mainCat,1]);
+$prevTerms=get_option(Settings::TITLES,[]);
+$activeTerms=$prevTerms;
+$activeTerms['primary_taxonomy']['post']='category';
+update_option(Settings::TITLES,$activeTerms);
+update_post_meta($id,Settings::META,['primary_term'=>(string)$mainCat]);
+$check(SocialMetadata::tags(['og_type'=>'article'],['sharing'=>$legacy],get_post($id))['article:section']===get_term($mainCat)->name,'categoria principal');
+update_option(Settings::TITLES,$prevTerms);
+wp_delete_term($mainCat,'category');
+$secret=clone get_post($id);$secret->post_password='protegido';
+$check(empty(SocialMetadata::tags(['og_type'=>'article'],['sharing'=>$legacy],$secret)['article:section']),'privacidade');
+$check(ImageSources::fields('um,dois _private')===['um','dois'],'campos privados');
+$old=get_option(PublicationPolicy::OPTION,null);
+$policy=new PublicationPolicy;
+$cfg=$policy->sanitize(['add_img_alt'=>'1','add_img_title'=>'1','add_avatar_alt'=>'1','img_alt_format'=>'%filename%','add_img_caption'=>'1','block_captions_only'=>'1']);
+update_option(PublicationPolicy::OPTION,$cfg);
+$policy->register();
+$img='<img src="https://example.invalid/flor-azul.jpg">';
+$blank=str_replace('src=','alt="" src=',$img);
+$check(str_contains($policy->content($blank,$cfg),'alt=""'),'ALT decorativo');
+$cfg['fill_empty_alt']=true;
+$check(str_contains($policy->content($blank,$cfg),'alt="flor azul"'),'ALT ausente');
+$check(str_contains($policy->content(str_replace('src=','role="presentation" src=',$blank),$cfg),'alt=""'),'decorativa');
+$check(!str_contains($policy->content('<figure>'.$img.'</figure>',$cfg),'figcaption'),'legenda restrita');
+$check(str_contains($policy->content('<figure class="wp-block-image size-large">'.$img.'</figure>',$cfg),'figcaption'),'legenda de bloco');
+$check(str_contains(apply_filters('post_thumbnail_html',$img,$id,3,'large',[]),'alt="flor azul"'),'miniatura');
+$check(str_contains(apply_filters('get_avatar',$blank,1,80,'','',[]),'Avatar de'),'avatar');
+$check(!str_contains(apply_filters('get_avatar',$blank,'name@example.invalid',80,'','',[]),'name@example.invalid'),'email omitido');
+$old===null?delete_option(PublicationPolicy::OPTION):update_option(PublicationPolicy::OPTION,$old);
+$ids=[];
+$dir=wp_upload_dir();
+foreach([0,1] as $i) {
+    $path=$dir['path'].'/sample-'.wp_generate_uuid4().'.png';
+    if (class_exists('Imagick') && Imagick::queryFormats('PNG')) {
+        $im=new Imagick();$im->newImage(220,205,new ImagickPixel($i?'red':'blue')); $im->setImageFormat('png');$im->writeImage($path);
+    } else {
+        $im=imagecreatetruecolor(220,205);imagefill($im,0,0,imagecolorallocate($im,255*$i,0,255*(1-$i)));imagepng($im,$path);
+    }
+    $a=wp_insert_attachment(['post_title'=>'Imagem','post_mime_type'=>'image/png','post_status'=>'inherit'],$path,$id);
+    update_attached_file($a,$path);
+    wp_update_attachment_metadata($a,['width'=>220,'height'=>205,'file'=>_wp_relative_upload_path($path),'sizes'=>[]]);$ids[]=$a;
+}
+wp_update_post(['ID'=>$id,'post_content'=>$body.'[gallery ids="'.implode(',',$ids).'"]']);
+update_post_meta($id,'hero_probe',home_url('/hero.png'));
+$images=ImageSources::collect(get_post($id),false,['hero_probe']);
+$check(count($images)===4 && in_array(home_url('/hero.png'),$images,true),'quatro imagens');
+$attachment=$ids[0];
+$full=wp_get_attachment_url($attachment);
+$preview=clone get_post($id);
+$preview->post_content='<img class="wp-image-'.$attachment.' size-medium" src="'.home_url('/resize.png').'">'.
+    '<img src="'.home_url('/skip-this.png').'" data-sitemapexclude="true">';
+$check(ImageSources::collect($preview,false,[])===[$full],'tamanho integral e marca de exclusão');
+$fields=apply_filters('attachment_fields_to_edit',[],get_post($attachment));
+$check(isset($fields['sx_image_policy']) && str_contains($fields['sx_image_policy']['html'],'sx_image_nonce'),'campo no anexo');
+$token=wp_create_nonce('sx-image-'.$attachment);
+$saveMedia=static function(string $value,string $nonce)use($attachment){
+    apply_filters('attachment_fields_to_save',['ID'=>$attachment],['sx_image_policy'=>$value,'sx_image_nonce'=>$nonce]);
+};
+$saveMedia('exclude','broken');
+$check(!metadata_exists('post',$attachment,ImageSources::POLICY),'token rejeitado');
+$saveMedia('other',$token);
+$check(!metadata_exists('post',$attachment,ImageSources::POLICY),'valor inválido recusado');
+$previous=get_option('csgs_seo_sitemap_revision','initial');
+$saveMedia('exclude',$token);
+$check(get_option('csgs_seo_sitemap_revision')!==$previous,'revisão após exclusão');
+$check(count(ImageSources::collect(get_post($id),false,['hero_probe']))===3,'ocultação em galeria');
+$preview->post_content='<img src="'.esc_url($full).'?v=1">';
+update_post_meta($id,'_thumbnail_id',$attachment);
+update_post_meta($id,'image_same',$full);
+$check(ImageSources::collect($preview,true,['image_same'])===[],'ocultação por endereço, campo e miniatura');
+wp_set_current_user(0);
+$check(!isset(ImageSources::mediaField([],get_post($attachment))['sx_image_policy']),'campo não público');
+$saveMedia('allow',$token);
+$check(get_post_meta($attachment,ImageSources::POLICY,true)==='exclude','alteração anônima recusada');
+wp_set_current_user(1);
+update_post_meta($attachment,ImageSources::LEGACY,'1');
+$saveMedia('allow',$token);
+$check(in_array($full,ImageSources::collect($preview,true,[]),true),'permissão explícita');
+$saveMedia('',$token);
+$check(ImageSources::collect($preview,true,[])===[] && get_post_meta($attachment,ImageSources::LEGACY,true)==='1','retorno ao estado antigo');
+delete_post_meta($attachment,ImageSources::LEGACY);
+$check(count(ImageSources::collect(get_post($id),false,['hero_probe']))===4,'volta para a galeria');
+delete_post_meta($id,'_thumbnail_id');
+delete_post_meta($id,'image_same');
+update_post_meta($id,'_elementor_edit_mode','builder');
+update_post_meta($id,'_elementor_data',wp_slash(wp_json_encode([['widgetType'=>'image','settings'=>['image'=>['url'=>home_url('/widget.png')]]]])));
+$check(count(ImageSources::collect(get_post($id),false,['hero_probe']))===5,'widget');
+$htmlWidget=wp_insert_post(['post_status'=>'publish','post_type'=>'page','post_title'=>'Imagem em widget HTML']);
+update_post_meta($htmlWidget,'_elementor_edit_mode','builder');
+update_post_meta($htmlWidget,'_elementor_data',wp_slash(wp_json_encode([['widgetType'=>'html','settings'=>['html'=>'<img src="/media/imagem.jpg" />']]])));
+$check(\Csgs\Seo\SocialImage::fromContent(get_post($htmlWidget),true)===home_url('/media/imagem.jpg'),'imagem em widget HTML');
+$opt=get_option(Settings::OPTION,[]);
+$site=(new Settings())->get();
+$site['default_image']=home_url('/marca.png');
+update_option(Settings::OPTION,$site);
+$oldReading=get_option('show_on_front');$oldPage=get_option('page_on_front');
+update_option('show_on_front','page');update_option('page_on_front',$htmlWidget);
+$check((new \Csgs\Seo\Metadata(new Settings()))->resolve(get_post($htmlWidget))['social_image']===$site['default_image'],'imagem da capa antes do corpo');
+update_option('page_on_front',$oldPage);update_option('show_on_front',$oldReading);
+update_option(Settings::OPTION,$opt);
+wp_delete_post($htmlWidget,true);
+$base=wp_get_attachment_url($ids[0]);
+$opts=['position'=>'se','size'=>25,'logo'=>wp_get_attachment_url($ids[1])];
+$out=SocialWatermark::compose($base,$opts);
+$check($out!==$base && str_contains($out,'seo-maxxing-social/'),'marca composta');
+$check($out===SocialWatermark::compose($base,$opts),'cache de marca');
+$check(SocialWatermark::compose('https://example.invalid/foto.png',$opts)==='https://example.invalid/foto.png','sem busca remota');
+$target=$dir['basedir'].'/seo-maxxing-social/'.basename($out);
+$check(wp_getimagesize($target)['mime']==='image/jpeg','marca JPEG');
+$mark=\Csgs\Seo\SocialMetadata::legacy(['custom_image_overlays'=>[['name'=>'Minha marca','image'=>$opts['logo'],'position'=>'bottom_left']],'default_image_overlay'=>'minha-marca']);
+$mark=\Csgs\Seo\SocialMetadata::clean($mark);
+$cfg=\Csgs\Seo\SocialOverlay::options($mark,[],'social');
+$check($cfg['position']==='sw' && $cfg['logo']===$opts['logo'],'marca personalizada importada');
+$legacy=\Csgs\Seo\SocialOverlay::legacy(['rank_math_facebook_enable_image_overlay'=>'on','rank_math_facebook_image_overlay'=>'gif','rank_math_twitter_enable_image_overlay'=>'off']);
+$fields=(new Settings())->sanitizeFields($legacy+['social_position'=>'nw','twitter_position'=>'unsafe']);
+$check($fields['social_overlay']==='gif' && $fields['twitter_overlay']==='off' && !isset($fields['twitter_position']),'marca por rede com saneamento');
+$cfg=\Csgs\Seo\SocialOverlay::options($mark,$fields,'social');
+$check($cfg['position']==='nw' && $cfg['badge']==='gif' && !\Csgs\Seo\SocialOverlay::options($mark,$fields,'twitter')['position'],'sobreposição por objeto');
+$marks=[];
+foreach(['gif','play'] as $badge) {
+    $cfg['badge']=$badge;$generated=SocialWatermark::compose($base,$cfg);
+    $check($generated!==$base && $generated!==$out && !in_array($generated,$marks,true),'selo '.$badge);
+    $marks[]=$generated;
+    wp_delete_file($dir['basedir'].'/seo-maxxing-social/'.basename($generated));
+}
+wp_delete_file($target);
+foreach($ids as $a)wp_delete_attachment($a,true);
+wp_delete_post($id,true);
+
+echo 'PASS social '.$total57.PHP_EOL;

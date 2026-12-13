@@ -1,0 +1,212 @@
+body.csgs-workspace {
+    --cs-ink: #1d2327;
+    --cs-text: #50575e;
+    --cs-line: #dcdcde;
+    --cs-tint: #f0f0f1;
+    --cs-accent: #2271b1;
+    --cs-shadow: 0 2px 4px #1d232708;
+    background: #f0f0f1;
+}
+.csgs-bar, .csgs-tools #wpbody-content > .wrap, .csgs-models #csgs-schema-model {
+    color: var(--cs-text);
+    font-size: 14px;
+    line-height: 1.55;
+}
+.csgs-bar *, .csgs-directory *, .csgs-layout * { box-sizing: border-box; }
+.csgs-bar {
+    background: white;
+    border-bottom: 1px solid var(--cs-line);
+    margin: 0 0 20px -20px;
+    padding-inline: 24px;
+    clear: both;
+}
+.csgs-bar [hidden] { display: none !important; }
+.csgs-brand, .csgs-brand a, .csgs-brand button, .csgs-bar dialog > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.csgs-brand { min-height: 74px; flex-wrap: wrap; padding-block: 12px; }
+.csgs-brand a { color: var(--cs-ink); font-size: 20px; letter-spacing: -.6px; font-weight: 700; }
+.csgs-brand .dashicons-chart-area, .csgs-directory .dashicons {
+    background: var(--cs-accent);
+    color: white;
+    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+.csgs-state { color: #50575e; background: #f0f0f1; border-radius: 20px; font-size: 12px; padding: 4px 10px; font-weight: 600; }
+.csgs-state.is-on { color: var(--cs-ink); background: var(--cs-tint); }
+.csgs-state::before { content: ""; display: inline-block; border-radius: 50%; width: 7px; height: 7px; background: currentColor; margin-inline-end: 6px; }
+.csgs-bar button { background: white; cursor: pointer; color: var(--cs-text); border: 0; }
+.csgs-brand button { margin-inline-start: auto; padding: 8px 12px; border: 1px solid var(--cs-line); border-radius: 8px; font-size: 14px; }
+.csgs-brand kbd { background: #f0f0f1; font-size: 12px; margin-inline-start: 28px; border-radius: 4px; }
+.csgs-bar a, .csgs-directory a, .csgs-layout nav a { text-decoration: none; }
+.csgs-bar nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.csgs-bar nav a { color: var(--cs-text); font-weight: 500; padding: 10px 0; border-bottom: 3px solid transparent; }
+.csgs-bar nav a:is([aria-current], :hover) { color: var(--cs-accent); border-color: currentColor; }
+.csgs-workspace #wpbody-content :is(.csgs-bar, .csgs-directory, .csgs-layout, .csgs-scroll) :focus-visible,
+.csgs-workspace .csgs-scroll:focus-visible {
+    outline: 2px solid var(--cs-accent);
+    outline-offset: 2px;
+}
+.csgs-bar dialog {
+    width: min(540px, 86vw);
+    max-height: 82vh;
+    padding: 18px;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 24px 80px #1d232740;
+}
+.csgs-bar dialog::backdrop { background: #1d232780; }
+.csgs-bar dialog input[type=search] { flex: 1; min-width: 0; min-height: 42px; font-size: 16px; }
+.csgs-bar dialog .dashicons { width: 36px; height: 36px; }
+.csgs-bar dialog p { color: var(--cs-text); }
+.csgs-bar dialog section { overflow: auto; max-height: 51vh; padding: 5px; }
+.csgs-bar dialog section > * {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    color: var(--cs-ink); padding: 12px; border-bottom: 1px solid var(--cs-line);
+    font-family: inherit; font-size: 14px; line-height: 1.5; font-weight: 500; text-align: start;
+}
+.csgs-bar dialog small { color: var(--cs-text); font-size: 12px; text-align: end; }
+.csgs-bar dialog section > :is(:hover,:focus), .csgs-brand button:hover { background: var(--cs-tint); }
+.csgs-workspace #wpbody-content > .wrap { max-width: 1380px; overflow-wrap: anywhere; }
+.csgs-workspace .wrap > h1 { color: var(--cs-ink); font-size: 26px; line-height: 1.3; letter-spacing: -.55px; font-weight: 650; padding: 0 0 14px; }
+.csgs-tools .wrap h2:not(.screen-reader-text), .csgs-models #csgs-schema-model h3 {
+    color: var(--cs-ink); font-size: 18px; line-height: 1.4; margin: 28px 0 12px; scroll-margin-top: 62px;
+}
+.csgs-tools .wrap :is(input,textarea,select,button,.button,img,pre,fieldset), .csgs-models #csgs-schema-model :is(input,textarea,select,fieldset) {
+    box-sizing: border-box; min-width: 0; max-width: 100%;
+}
+.csgs-tools .wrap :is(input:not([type]), input:is([type=text],[type=search],[type=url],[type=number],[type=email]),textarea, select),
+.csgs-models #csgs-schema-model :is(input[type=text],textarea,select) {
+    border-color: #8c8f94; border-radius: 6px; padding-inline-start: 10px; min-height: 36px; color: var(--cs-ink);
+}
+.csgs-tools .wrap .button, .csgs-models #csgs-schema-model .button {
+    border: 1px solid #2271b1; color: var(--cs-accent); background: white; border-radius: 6px;
+    padding: 4px 13px; line-height: 1.7; min-height: 36px; white-space: normal; font-weight: 500;
+}
+.csgs-tools .wrap .button:not(:disabled):hover, .csgs-models #csgs-schema-model .button:hover { background: var(--cs-tint); }
+.csgs-tools .wrap .button.button-primary, .csgs-models #publishing-action .button-primary {
+    color: white; background: var(--cs-accent); border-color: var(--cs-accent);
+}
+.csgs-tools .wrap .button.button-primary:not(:disabled):hover { background: #135e96; }
+.csgs-tools .wrap :is(.form-table, .widefat), .csgs-directory a, .csgs-layout > *, .csgs-models #csgs-schema-model {
+    background: white; border: 1px solid var(--cs-line); border-radius: 10px; box-shadow: var(--cs-shadow);
+}
+.csgs-tools .wrap .form-table { border-collapse: separate; border-spacing: 0; margin-block: 12px 20px; }
+.csgs-tools .wrap .form-table :is(th,td), .csgs-tools .wrap .widefat :is(th,td) { padding: 14px 18px; color: var(--cs-ink); }
+.csgs-tools .wrap .form-table tr + tr > *, .csgs-tools .wrap .widefat tbody tr + tr > * { border-top: 1px solid #e5e5e5; }
+.csgs-tools .wrap .widefat thead { background: #f6f7f7; }
+.csgs-tools .wrap .widefat th { font-weight: 600; }
+.csgs-tools .wrap .widefat.striped > tbody > :nth-child(odd) { background: white; }
+.csgs-tools .wrap .widefat > tbody > tr:hover { background: #f6f7f7; }
+.csgs-scroll { overflow-x: auto; margin-block: 14px; border-radius: 10px; }
+.csgs-scroll .widefat { min-width: 640px; overflow-wrap: normal; }
+.csgs-scroll td { overflow-wrap: anywhere; }
+.csgs-console nav, .csgs-console .csgs-filters { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin:12px 0 20px; }
+.csgs-console .csgs-filters label { display:grid; gap:4px; font-weight:500; min-width:0; flex:1 1 140px; }
+.csgs-console .csgs-indicators { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); }
+.csgs-console .csgs-indicators > div { background:#fff; padding:16px; border:1px solid var(--cs-line); border-radius:6px; }
+.csgs-console .csgs-indicators strong { display:block; font-size:24px; color:var(--cs-ink); margin-top:6px; }
+.csgs-console form { margin-block:12px; }
+.csgs-console summary { cursor:pointer; color:var(--cs-accent); }
+.csgs-console pre { max-height:22rem; max-width:36rem; white-space:pre-wrap; overflow:auto; }
+.csgs-console .widefat td { max-width:32rem; }
+.csgs-console .csgs-rank-list td:nth-child(n+4) { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.csgs-console .csgs-rank-list td:nth-child(2) { min-width:10rem; }
+.csgs-console .csgs-rank-list td:nth-child(3) { min-width:6rem; }
+@media (max-width: 680px) {
+    .csgs-analyzer .csgs-scroll table.widefat { display:block; min-width:0; }
+    .csgs-analyzer .widefat thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .csgs-analyzer .widefat :is(tbody,tr,th,td) { display:block; width:auto; max-width:none; overflow-wrap:anywhere; }
+    .csgs-analyzer .widefat tbody th { font-weight:600; padding-bottom:0; }
+    .csgs-analyzer .widefat td[data-title]::before { content:attr(data-title) " · "; font-weight:600; }
+}
+.csgs-console .csgs-filters label:first-of-type { flex-basis:210px; }
+.csgs-console .csgs-filters select { width:100%; }
+@media (max-width:520px) {
+    .csgs-console .csgs-filters label:first-of-type { flex-basis:100%; }
+    .csgs-console .csgs-indicators { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .csgs-console .csgs-indicators > div { padding:12px; }
+}
+.csgs-trend { margin:16px 0; border:1px solid var(--cs-line); background:white; border-radius:6px; padding:16px; }
+.csgs-trend figcaption { font-weight:600; color:var(--cs-ink); }
+.csgs-trend div { height:110px; display:flex; gap:clamp(1px, .35vw, 6px); align-items:end; margin:16px 0 4px; }
+.csgs-trend div span { flex:1; background:#646970; border-radius:2px 2px 0 0; }
+.csgs-trend div span:hover { background:var(--cs-accent); }
+.csgs-trend small { display:flex; justify-content:space-between; }
+.csgs-tools .wrap .description { color: var(--cs-text); font-style: normal; }
+.csgs-notices { margin: 4px 0 14px; }
+.csgs-notices summary { cursor: pointer; color: var(--cs-text); font-size: 13px; padding-block: 5px; }
+@media (forced-colors: none) {
+    .csgs-tools .wrap .form-table input[type=checkbox].csgs-toggle {
+        appearance: none;
+        width: 38px;
+        height: 22px;
+        box-shadow: none;
+        border: 1px solid #646970;
+        background: white;
+        border-radius: 16px;
+        padding: 3px !important;
+    }
+    .csgs-tools .wrap .form-table input[type=checkbox].csgs-toggle::before {
+        content: "";
+        display: block;
+        margin: 0;
+        width: 14px;
+        height: 14px;
+        background: #646970;
+        border-radius: 50%;
+    }
+    .csgs-tools .wrap .form-table input[type=checkbox].csgs-toggle:checked {
+        background: var(--cs-accent);
+        border-color: var(--cs-accent);
+    }
+    .csgs-tools .wrap .form-table input[type=checkbox].csgs-toggle:checked::before {
+        margin-inline-start: 16px;
+        background: white;
+    }
+}
+.csgs-directory > div { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(290px,100%),1fr)); gap: 14px; }
+.csgs-directory a { padding: 20px; display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 4px 14px; color: var(--cs-text); }
+.csgs-directory .dashicons { background: var(--cs-tint); color: var(--cs-text); grid-row: span 3; }
+.csgs-directory strong { font-size: 16px; color: var(--cs-ink); }
+.csgs-directory small { color: var(--cs-text); font-size: 12px; font-weight: 600; }
+.csgs-directory a:hover { border-color: var(--cs-accent); box-shadow: 0 3px 12px #2271b115; }
+.csgs-layout { display: grid; grid-template-columns: 210px minmax(0,1fr); gap: 18px; align-items: start; margin-top: 20px; }
+.csgs-layout nav { position: sticky; top: 46px; padding: 8px; max-height: calc(100vh - 66px); overflow: auto; }
+.csgs-layout nav a { display: block; padding: 11px 14px; border-radius: 6px; color: var(--cs-text); font-weight: 500; }
+.csgs-layout nav a:is(:hover, [aria-current]) { background: var(--cs-tint); color: var(--cs-accent); }
+.csgs-layout nav a[aria-current] { box-shadow: inset 3px 0 var(--cs-accent); font-weight: 600; }
+.csgs-layout > form { padding: 0 24px; min-width: 0; }
+.csgs-tools .csgs-layout .form-table { border: none; box-shadow: none; }
+.csgs-tools .csgs-layout .form-table th { padding-inline-start: 0; }
+.csgs-tools .csgs-layout .form-table td { padding-inline-end: 0; }
+.csgs-tools .wrap .csgs-save {
+    background: white; margin: 12px 0 0; border-top: 1px solid var(--cs-line);
+    position: sticky; bottom: 0; z-index: 4; display: flex; gap: 14px; align-items: center;
+    padding: 14px; color: #50575e; border-radius: 0 0 10px 10px;
+}
+.csgs-tools .wrap form :is(input,textarea,select) { scroll-margin-block: 94px; }
+@media (max-width: 1110px) {
+    .csgs-layout { grid-template-columns: minmax(0,1fr); }
+    .csgs-layout nav { display: flex; flex-wrap: wrap; position: static; max-height: 168px; }
+}
+@media (max-width: 782px) {
+    .csgs-bar { margin-inline-start: -10px; padding-inline: 12px; }
+    .csgs-brand { gap: 8px; }
+    .csgs-state { order: 3; flex-basis: 100%; width: fit-content; background: transparent !important; padding: 0; }
+    .csgs-brand kbd { display: none; }
+    .csgs-bar nav { gap: 0 14px; font-size: 13px; }
+    .csgs-layout > form { padding-inline: 14px; }
+    .csgs-tools .wrap .form-table :is(th,td) { width: 100%; box-sizing: border-box; padding: 12px; }
+    .csgs-tools .wrap .form-table th { padding-bottom: 0; }
+    .csgs-tools .wrap .form-table tr + tr td { border-top: 0; }
+    .csgs-tools .csgs-layout .form-table :is(th,td) { padding-inline: 0; }
+    .csgs-tools .wrap .csgs-save { padding: 10px 4px; flex-wrap: wrap; gap: 6px; }
+    .csgs-tools .wrap pre { overflow: auto; }
+}

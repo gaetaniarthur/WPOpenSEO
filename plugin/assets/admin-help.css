@@ -1,0 +1,75 @@
+.csgs-seo-help {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.csgs-seo-help > button {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #1d5c8d;
+    font: 600 13px/1 sans-serif;
+    cursor: help;
+}
+
+.csgs-seo-help > button > span {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+}
+
+.csgs-seo-help > button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}
+
+.csgs-seo-tooltip {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    width: min(19rem, 75vw);
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: #1d2327;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    visibility: hidden;
+}
+
+.csgs-seo-help:hover > .csgs-seo-tooltip,
+.csgs-seo-help:focus-within > .csgs-seo-tooltip {
+    visibility: visible;
+}
+
+[data-csgs-row-list] > fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 10px 0;
+}
+
+[data-csgs-row-list] > fieldset input[type="text"] {
+    max-width: 100%;
+}
+
+@media (max-width: 782px) {
+    .csgs-seo-tooltip {
+        position: fixed;
+        z-index: 10010;
+        inset: auto 1rem 1rem;
+        width: auto;
+    }
+}

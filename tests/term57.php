@@ -1,0 +1,26 @@
+<?php
+if (getenv('SX54_DISPOSABLE')!=='1'||wp_get_environment_type()!=='local'||DB_NAME!=='sx54'||!WP_HTTP_BLOCK_EXTERNAL) throw new RuntimeException('Laboratório isolado obrigatório');
+wp_set_current_user(1);
+$total57=0;
+$check=function($ok,string $what)use(&$total57){ if(!$ok)throw new RuntimeException('Falhou em '.$what);$total57++; };
+use Csgs\Seo\{TermGraph,RankMathImport,ChangeJournal,Settings,Schema};
+$tid=(int)wp_insert_term('Categoria '.wp_generate_password(12,false),'category')['term_id'];
+add_term_meta($tid,'rank_math_schema_Service',['@type'=>'Service','name'=>'Termo Teste57','metadata'=>['title'=>'Teste']]);
+$imp=new RankMathImport(new Settings());
+$args=['batch'=>'term','after'=>$tid-1,'limit'=>1];
+$preview=$imp->process($args,true);
+$check(!TermGraph::read($tid) && in_array('term_schema',((array)$preview['objects'])[$tid],true),'simulação');
+$result=$imp->process($args+['apply'=>1],true);
+$check(TermGraph::read($tid)===[['@type'=>'Service','name'=>'Termo Teste57']] && isset($result['journal']),'aplicar');
+$check(empty((array)$imp->process($args)['objects']),'idempotência');
+$before=get_option(Schema::OPTION);
+update_option(Schema::OPTION,['enabled'=>true,'name'=>'SX57']);
+$GLOBALS['wp_the_query']=$GLOBALS['wp_query']=new WP_Query(['cat'=>$tid,'post_type'=>'post']);
+do_action('wp');
+ob_start();do_action('wp_footer');$html=ob_get_clean();
+$check(str_contains($html,'Termo Teste57'),'JSON-LD do arquivo');
+if($before===false)delete_option(Schema::OPTION);else update_option(Schema::OPTION,$before);
+ChangeJournal::rollback($result['journal'],true);
+$check(!TermGraph::read($tid) && get_term_meta($tid,'rank_math_schema_Service',true),'reversão');
+wp_delete_term($tid,'category');
+echo 'PASS term '.$total57.PHP_EOL;

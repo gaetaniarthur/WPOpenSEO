@@ -1,0 +1,40 @@
+<?php
+if (getenv('SX54_DISPOSABLE')!=='1'||wp_get_environment_type()!=='local'||DB_NAME!=='sx54'||!WP_HTTP_BLOCK_EXTERNAL) throw new RuntimeException('Laboratório isolado obrigatório');
+wp_set_current_user(1);
+$total57=0;
+$check=function($ok,string $what)use(&$total57){ if(!$ok)throw new RuntimeException('Falhou em '.$what);$total57++; };
+use Csgs\Seo\{Metadata,Settings,Schema,PageSchema,SchemaBlocks,LocalLocations,LegacySchema,RankMathSettingsImport,PublicationPolicy,Sitemap,LocalSitemap,Exchange,ChangeJournal};
+require_once dirname(SEO_MAXXING_ENTRY).'/src/Exchange.php';
+$settings=new Settings();$m=new Metadata($settings);$l=new LocalLocations($settings);
+$schema=new Schema(new LegacySchema($m,$settings),new PageSchema($m,$settings),$l,$settings,$m,new SchemaBlocks());
+$service=new Exchange($schema,new RankMathSettingsImport($settings,new PublicationPolicy(),new Sitemap($settings,new LocalSitemap($schema,$l),$schema),$schema));
+$orig=get_option(Schema::OPTION);
+update_option(Schema::OPTION,['enabled'=>true,'multiple_locations'=>true,'type'=>'Organization','name'=>'Teste57']);
+register_post_type('rank_math_locations',['public'=>true]);
+$source=wp_insert_post(['post_type'=>'rank_math_locations','post_title'=>'São Paulo 57','post_status'=>'publish']);
+$target=wp_insert_post(['post_type'=>'page','post_title'=>'Unidade 57','post_status'=>'publish']);
+update_post_meta($source,'rank_math_schema_LocalBusiness',['@type'=>'LocalBusiness','name'=>'%title%','telephone'=>'+55 11 0000',
+ 'geo'=>['latitude'=>'-23.55','longitude'=>'-46.63'],'address'=>['addressLocality'=>'São Paulo','addressCountry'=>'BR'],
+ 'openingHoursSpecification'=>[['dayOfWeek'=>['Monday','Tuesday'],'opens'=>'09:00','closes'=>'18:00']]]);
+$f=['provider'=>'locations','after'=>$source-1];
+$trial=$service->process($f+['apply'=>1]);
+$check(isset($trial['journal']) && !$l->publicUnits(get_post($target)),'sem vínculo não publica');
+ChangeJournal::rollback($trial['journal'],true);
+$f['pages']="$source=$target";
+$check($service->process($f)===$service->process($f),'prévia estável');
+$applied=$service->process($f+['apply'=>1]);
+$units=$l->publicUnits(get_post($target));$unit=reset($units);
+$check($unit['legacy_id']===$source && $unit['name']==='São Paulo 57' && count($unit['coordinates'])===2 && $unit['opening_hours']===['Mo,Tu 09:00-18:00'],'campos');
+$check(!$service->process($f)['changes'],'idempotente');
+$html=do_shortcode('[rank_math_local type="store-locator" locations="'.$source.'"]');
+foreach (['data-sx-query','Como chegar','data-sx-map','São Paulo','-23.55','09:00-18:00'] as $word)$check(str_contains($html,$word),$word);
+$check(!str_contains($html,'<iframe'),'sem pedido de mapa ao abrir');
+$check(!str_contains(do_shortcode('[wpseo_map id="999999"]'),'São Paulo'),'sem vazamento de outras unidades');
+$check(str_contains(do_blocks('<!-- wp:csgs-seo/local-business {"unit":"legacy:'.$source.'","locationType":"address"} /-->'),'São Paulo 57'),'bloco');
+wp_update_post(['ID'=>$target,'post_status'=>'draft']);
+$check(!$l->publicUnits(get_post($target)),'rascunho');
+ChangeJournal::rollback($applied['journal'],true);
+$check(!$l->publicUnits(get_post($target)) && get_post_meta($source,'rank_math_schema_LocalBusiness',true),'reversão');
+wp_delete_post($target,true);wp_delete_post($source,true);
+if($orig===false)delete_option(Schema::OPTION);else update_option(Schema::OPTION,$orig);
+echo 'PASS units '.$total57.PHP_EOL;

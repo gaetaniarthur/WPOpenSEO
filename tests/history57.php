@@ -1,0 +1,65 @@
+<?php
+if (getenv('SX54_DISPOSABLE')!=='1'||wp_get_environment_type()!=='local'||DB_NAME!=='sx54'||!WP_HTTP_BLOCK_EXTERNAL) throw new RuntimeException('Laboratório isolado obrigatório');
+wp_set_current_user(1);
+$total57=0;
+$check=function($ok,string $what)use(&$total57){ if(!$ok)throw new RuntimeException('Falhou em '.$what);$total57++; };
+use Csgs\Seo\{AnalyticsHistory,AnalyticsStore,Analytics,AnalyticsClient,RankTracker,SearchConsoleStore as Store};
+define('CSGS_GA4_CLIENT_ID',wp_generate_password(20,false));
+define('CSGS_GA4_CLIENT_SECRET',wp_generate_password(22,false));
+$views=30;$fail=false;
+add_filter('pre_http_request',function($pre,$args,$url)use(&$views,&$fail){
+ if($url==='https://oauth2.googleapis.com/token')$data=['access_token'=>'mock','refresh_token'=>'mock','expires_in'=>7200];
+ elseif(str_ends_with($url,':runReport')){
+   $r=json_decode($args['body'],true);$day=$r['dateRanges'][0]['startDate'];
+   $fields=$r['dimensions']??[];$raw=['pagePath'=>'/catalogo/','date'=>str_replace('-','',$day),'sessionSourceMedium'=>'teste / organic'];
+   $values=array_map(fn($v)=>['value'=>$raw[$v['name']]],$fields);
+   if (count($fields)===3 && $fail) $values=[];
+   $data=['rowCount'=>1,'rows'=>[['dimensionValues'=>$values,'metricValues'=>[['value'=>(string)$views],['value'=>'7'],['value'=>'4']]]],
+    'dimensionHeaders'=>$fields,'metricHeaders'=>$r['metrics']];
+ } else return $pre;
+ return ['response'=>['code'=>200,'message'=>'mock'],'body'=>wp_json_encode($data),'headers'=>[],'cookies'=>[]];
+},1,3);
+$ga=new Analytics(new AnalyticsClient());
+parse_str(wp_parse_url($ga->client->authorization(),PHP_URL_QUERY),$auth);
+$ga->client->authorize($auth['state'],'local');
+update_option(AnalyticsClient::PROPERTIES,['571'=>['label'=>'teste']]);
+update_option(AnalyticsClient::STREAMS,['items'=>['575'=>['property'=>'571','stream'=>'575','timezone'=>'UTC']]]);
+$ga->select('571','575',false,true);
+$config=$ga->config();
+AnalyticsStore::discard(AnalyticsHistory::dataset($config));
+$ga->cancel();
+$run=function($day,$path='')use($ga) {
+ $ga->queue($day,$day,$path);
+ for($i=0;$i<12;$i++)if(($result=$ga->work())!=='progress')return $result;
+ return 'timeout';
+};
+$d1=$ga->date(110);$d2=$ga->date(2);
+$check($run($d1)==='completed','primeiro lote');
+$views=80;
+$check($run($d2)==='completed','segundo lote');
+$views=40;
+$check($run($d1)==='completed','repetição');
+$rows=AnalyticsHistory::rows($config,[]);
+$check(count($rows)===2 && array_map('intval',array_column($rows,'views'))===[80,40],'retenção e sobreposição');
+$check(count(AnalyticsHistory::rows($config,['path'=>'catalogo','source'=>'organic','end'=>$d1]))===1,'filtros');
+$check(!AnalyticsHistory::rows(['property'=>'999','stream'=>'575'],[]),'isolamento');
+$views=200;
+$check($run($d2,'/loja')==='completed' && AnalyticsHistory::rows($config,[])===$rows,'filtro preserva total');
+$fail=true;
+$check($run($d2)==='retry' && AnalyticsHistory::rows($config,[])===$rows,'lote parcial não altera histórico');
+$ga->cancel();
+$check(AnalyticsHistory::rows($config,[])===$rows,'cancelamento');
+$ga->select('571','575',false,true,90);
+$fail=false;
+$check($run($d2)==='completed' && count(AnalyticsHistory::rows($config,[]))===1,'retenção opcional');
+$ga->disconnect();
+Store::install();
+$term='rank57 '.wp_generate_password(7,false);
+$scope=hash('sha256',$term);
+RankTracker::add($term);
+Store::metrics($scope,[['2025-11-28','/',$term,'bra',1,10,10,'mobile'],['2025-11-29','/',$term,'bra',9,90,2,'mobile'],['2025-11-30','/',$term,'bra',0,10,20,'mobile']]);
+$report=RankTracker::report($scope,['start'=>'2025-11-29','end'=>'2025-11-30','q'=>$term]);
+$r=reset($report);
+$check($r['position']==3.8 && $r['last']==20 && $r['delta']==-18 && $r['ctr']==9,'ponderada');
+$check($r['period_position']==20 && $r['prior_last']==10 && $r['period_delta']==10 && $r['mean_ctr']==5,'método de acompanhamento');
+echo 'PASS history '.$total57.PHP_EOL;
