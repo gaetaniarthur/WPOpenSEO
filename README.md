@@ -4,7 +4,7 @@
 
 ### WordPress SEO. Open code. No subscription.
 
-**Write better search snippets, keep links working and see how readers find your site.**  
+**Write better search snippets, keep links working and see how readers find your site.**<br>
 Built for Gutenberg, Elementor and the WordPress dashboard.
 
 [![GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-245b93.svg)](COPYING)

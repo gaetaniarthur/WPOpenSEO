@@ -4,7 +4,7 @@
 
 ### SEO para WordPress. Código aberto. Sem assinatura.
 
-**Ajuste a aparência das páginas na busca, corrija links quebrados e acompanhe como os leitores chegam ao site.**  
+**Ajuste a aparência das páginas na busca, corrija links quebrados e acompanhe como os leitores chegam ao site.**<br>
 Integrado ao Gutenberg, ao Elementor e ao painel do WordPress.
 
 [![GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-245b93.svg)](COPYING)
